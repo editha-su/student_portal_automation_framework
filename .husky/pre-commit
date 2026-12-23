@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Stop at the first check that fails.
+set -e
+
+npm run lint
+
+# Scan the files in this commit for secrets.
+gitleaks git --pre-commit --staged --redact --verbose
+
+# Scan earlier commits too.
+gitleaks git --redact

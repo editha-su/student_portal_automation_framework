@@ -1,0 +1,52 @@
+{
+  "name": "student_portal_automation_framework",
+  "version": "1.0.0",
+  "description": "AI-assisted test automation framework using **Playwright + TypeScript** and a **Playwright MCP server** workflow to help generate test cases from Jira tickets.",
+  "scripts": {
+    "pw:install": "cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npx playwright install --force chromium firefox",
+    "test": "cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test",
+    "test:verify": "npm run lint && npm run typecheck && npm test",
+    "test:verify:full": "npm run lint && npm run typecheck && npm run pw:install && npm test",
+    "pretest:web": "npm run pw:install",
+    "test:web": "cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test tests/web",
+    "test:api": "cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test tests/api",
+    "test:headed": "cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test --headed",
+    "test:browserstack": "cross-env BROWSERSTACK_ENABLED=true playwright test --project=web-browserstack-chrome-win",
+    "jira:pull": "tsx scripts/jiraPull.ts",
+    "jira:report": "tsx scripts/jiraReport.ts",
+    "cases:manual": "tsx scripts/casesManual.ts",
+    "mcp:playwright": "npx -y @playwright/mcp@latest --browser chrome --output-dir .playwright-mcp --save-session",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "prepare": "husky",
+    "report:playwright": "playwright show-report",
+    "report:allure:generate": "allure generate ./allure-results --clean -o ./allure-report",
+    "report:allure:open": "allure open ./allure-report",
+    "report:allure": "npm run report:allure:generate && npm run report:allure:open",
+    "report:allure:refresh": "node -e \"for (const d of ['allure-results','allure-report']) fs.rmSync(d,{recursive:true,force:true})\" && cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npx playwright test && npm run report:allure:generate && npm run report:allure:open"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^25.5.0",
+    "allure-commandline": "^2.37.0",
+    "allure-playwright": "^3.5.0",
+    "cross-env": "^10.1.0",
+    "eslint": "^9.39.4",
+    "eslint-plugin-playwright": "^2.9.0",
+    "gitleaks": "^1.0.0",
+    "globals": "^17.4.0",
+    "husky": "^9.1.7",
+    "jiti": "^2.7.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1"
+  }
+}

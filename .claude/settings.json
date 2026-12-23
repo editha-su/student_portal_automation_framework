@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(data/credentials/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(.auth/**)",
+      "Read(secret.json)",
+      "Read(secrets.json)"
+    ],
+    "ask": [
+      "mcp__*__addOrEditJiraIssueComment",
+      "mcp__*__createJiraIssue",
+      "mcp__*__editJiraIssue",
+      "mcp__*__transitionJiraIssue",
+      "mcp__*__createConfluenceContent",
+      "mcp__*__updateConfluenceContent",
+      "mcp__*__executeWrite",
+      "mcp__*__executeDestructive"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.claude/hooks/guard.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-quality:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  # Off until the repository variable E2E_ENABLED is set to true. See docs/ai-assistants.md.
+  playwright:
+    name: ${{ matrix.project }}
+    needs: code-quality
+    if: vars.E2E_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: web-chromium
+            browser: chromium
+          - project: web-firefox
+            browser: firefox
+          - project: api
+    env:
+      WEB_BASE_URL: ${{ vars.WEB_BASE_URL }}
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      WEB_LOGIN_USERNAME: ${{ secrets.WEB_LOGIN_USERNAME }}
+      WEB_LOGIN_PASSWORD: ${{ secrets.WEB_LOGIN_PASSWORD }}
+      API_LOGIN_USERNAME: ${{ secrets.API_LOGIN_USERNAME }}
+      API_LOGIN_PASSWORD: ${{ secrets.API_LOGIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install browser
+        if: matrix.browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.project }}
+      # Only the redacted manifest is uploaded. Reports, traces and screenshots can hold passwords and student data.
+      - name: Upload run manifest
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: run-manifest-${{ matrix.project }}
+          path: runs/
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,46 @@
+# Validates the title and description of pull requests.
+# Ensures that every pull request has a non-empty title and description.
+# Provides error messages if either the title or description is missing.
+# Triggered on pull request events: opened, edited, reopened, synchronize, ready_for_review.
+# Usage:
+# - Automatically runs on the specified pull request events.
+# - Fails the workflow if the title or description is missing.
+
+# Workflow description: Validates the title and description of pull requests.
+name: PR title and description validation
+
+# Triggered on pull request events: opened, edited, reopened, synchronize, ready_for_review.
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+      - ready_for_review
+
+# Permissions required for the workflow.
+permissions: {}
+
+# Job to validate the pull request title and description.
+jobs:
+  validate-pr-title-and-description:
+    name: Validate PR title and description
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate pull request title and description
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: |
+          failed=0
+          if [[ -z "${PR_TITLE//[[:space:]]/}" ]]; then
+            echo "::error title=Missing PR title::The pull request title is required. Add a title and update the pull request."
+            failed=1
+          fi
+          if [[ -z "${PR_DESCRIPTION//[[:space:]]/}" ]]; then
+            echo "::error title=Missing PR description::The pull request description is required. Add a description or generate one with Copilot, then update the pull request."
+            failed=1
+          fi
+          exit "$failed"
